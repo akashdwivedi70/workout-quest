@@ -11,7 +11,7 @@ A pixel-art workout tracker with Sky, a gym buddy who lifts with you.
 - Sky acts out the move you're on, earns XP for every set and levels up.
 - Edit any day: swap, add, remove or reorder moves and change sets and reps.
 - Warm-up and cool-down checklists with timers, progress charts and a body weight log.
-- Music: build playlists from YouTube or YouTube Music links and play them in a small YouTube player while you train.
+- Music: save your YouTube Music playlists and open them with the ♪ button on the workout screen (with YouTube Premium they keep playing in the background), or play them in a small YouTube player inside the app.
 - Works offline once opened, and can be added to your Home Screen.
 
 ## Put it on your iPhone

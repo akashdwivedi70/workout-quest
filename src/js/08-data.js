@@ -8,7 +8,7 @@ function normP(raw){const p=Object.assign(defProfile(),raw||{});
  p.week=Math.min(4,Math.max(1,Math.floor(num(p.week))||1));p.block=Math.max(1,Math.floor(num(p.block))||1);p.stars=Math.max(0,Math.floor(num(p.stars)));
  if(!DS.includes(p.pick)||p.doneDays.includes(p.pick))p.pick=null;
  p.bw=Array.isArray(p.bw)?p.bw.filter(z=>z&&typeof z.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(z.d)&&isFinite(+z.kg)).map(z=>({d:z.d,kg:+z.kg})):[];
- if(!p.swaps||typeof p.swaps!=='object')p.swaps={};if(typeof p.buddy!=='string'||!p.buddy.trim())p.buddy='Sky';p.buddy=p.buddy.trim().slice(0,16);if(!['auto','sun','rain'].includes(p.fx))p.fx='auto';return p}
+ if(!p.swaps||typeof p.swaps!=='object')p.swaps={};if(typeof p.buddy!=='string'||!p.buddy.trim())p.buddy='Sky';p.buddy=p.buddy.trim().slice(0,16);if(!['auto','sun','rain'].includes(p.fx))p.fx='auto';if(!['on','off'].includes(p.sound))delete p.sound;if(!['auto','day','night'].includes(p.theme))delete p.theme;return p}
 let S={profile:defProfile(),sessions:{}};
 try{const raw=localStorage.getItem(LS);if(raw){const d=JSON.parse(raw);if(d&&d.profile&&d.sessions)S={profile:normP(d.profile),sessions:d.sessions}}}catch(e){}
 let DB=null,UID=null,sync='local';

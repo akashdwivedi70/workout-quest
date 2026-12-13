@@ -15,13 +15,13 @@ function cxModal(m){const c=m.id?(P().custom||{})[m.id]:null,v=c||{n:'',k:'load'
  const sel=(id,opts,cur0,dis)=>`<select id="${id}"${dis?' disabled':''}>${opts.map(([val,l])=>`<option value="${esc(val)}"${String(cur0)===String(val)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
  const incs=[[2.5,U==='kg'?'1 kg':'2.5 lb'],[5,U==='kg'?'2.5 kg':'5 lb'],[10,U==='kg'?'5 kg':'10 lb']];
  return`<h3>${c?'Edit exercise':'Create your own exercise'}</h3>
- <label class="fld">Name<input id="cx-n" type="text" maxlength="30" value="${esc(v.n)}" placeholder="e.g. Cable crunch" style="font:400 24px var(--fb)"></label>
+ <label class="fld">Name<input id="cx-n" type="text" maxlength="30" value="${esc(v.n)}" placeholder="e.g. Cable crunch" style="font:400 var(--t3) var(--fb)"></label>
  <label class="fld">Muscle${sel('cx-m',MUSALL,v.m)}</label>
  <label class="fld">Type${sel('cx-k',CTYPES,v.k,used)}</label>${used?'<p class="note" style="margin:-4px 0 0">The type is locked because you’ve already logged this exercise.</p>':''}
  <label class="fld">Sides${sel('cx-p',CPER,v.per)}</label>
  <label class="fld">Weight step${sel('cx-i',incs,v.inc)}</label>
- <label class="fld">Form tip (optional)<input id="cx-c" type="text" maxlength="140" value="${esc(v.cue)}" placeholder="e.g. Slow on the way down" style="font:400 20px var(--fb)"></label>
- <div id="cx-err" class="red" role="alert" style="font-size:16px"></div>
+ <label class="fld">Form tip (optional)<input id="cx-c" type="text" maxlength="140" value="${esc(v.cue)}" placeholder="e.g. Slow on the way down" style="font:400 var(--t3) var(--fb)"></label>
+ <div id="cx-err" class="warn" role="alert" style="font-size:var(--t1)"></div>
  <button class="btn" type="button" data-a="cxsave">${c?'Save changes ✓':m.ret==='pick'?'Create and add ✓':'Create exercise ✓'}</button>
  ${c?`<button class="btn w sm" type="button" data-a="cxdel">Remove from my exercises</button>`:''}
  <button class="btn w sm" type="button" data-a="${m.ret==='pick'?'cxback':'close'}">Cancel</button>`}
@@ -30,11 +30,11 @@ function libList(){const mus=st.libm||'all',q=(st.libq||'').trim().toLowerCase()
  const l=Object.keys(EX).filter(id=>!EX[id].arch&&(mus==='all'||EX[id].m===mus)&&(!q||EX[id].n.toLowerCase().includes(q)||musName(EX[id].m).toLowerCase().includes(q)))
   .sort((x,y)=>musRank(EX[x].m)-musRank(EX[y].m)||EX[x].n.localeCompare(EX[y].n));
  return l.map(libRow).join('')||'<li class="empty">No moves match. Try another word, or create your own above.</li>'}
-const libRow=id=>{const e=EX[id];return`<li><button type="button" class="mv mvb" data-a="libcard" data-id="${id}"><span>${esc(e.n)}${e.custom?' <span class="tag">Yours</span>':''}</span><span class="mute" style="font-size:15px;text-align:right;line-height:1.1">${esc(musName(e.m))}<br>${esc(EQN[e.eq]||'Gym')}</span></button></li>`};
+const libRow=id=>{const e=EX[id];return`<li><button type="button" class="mv mvb" data-a="libcard" data-id="${id}"><span>${esc(e.n)}${e.custom?' <span class="tag">Yours</span>':''}</span><span class="mute" style="font-size:var(--t1);text-align:right;line-height:1.1">${esc(musName(e.m))}<br>${esc(EQN[e.eq]||'Gym')}</span></button></li>`};
 function vLib(){const mus=st.libm||'all',mine=Object.keys(EX).filter(id=>EX[id].custom&&!EX[id].arch).sort((x,y)=>EX[x].n.localeCompare(EX[y].n));
  return mini('LIBRARY','Exercises','',`<button class="cbtn" type="button" data-a="libback" aria-label="Back to plan">◀</button>`,`<span class="pill">${Object.keys(EX).filter(id=>!EX[id].arch).length} moves</span>`,'jacks')+
  `<div class="wrap"><section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row"><h2>My exercises</h2><span class="lbl">${mine.length}</span></div>${mine.length?`<ul class="plain">${mine.map(libRow).join('')}</ul>`:'<p class="note" style="margin:0">Exercises you create show up here.</p>'}<button class="btn" type="button" data-a="cxnew">+ Create your own exercise</button></section>
- <label class="fld">Search all moves<input id="lib-q" type="search" value="${esc(st.libq||'')}" placeholder="e.g. row, squat, curl" autocomplete="off" style="font:400 22px var(--fb)"></label>
+ <label class="fld">Search all moves<input id="lib-q" type="search" value="${esc(st.libq||'')}" placeholder="e.g. row, squat, curl" autocomplete="off" style="font:400 var(--t3) var(--fb)"></label>
  <div class="tabs" role="tablist" aria-label="Muscle">${[['all','All']].concat(MUSALL).map(([v,t])=>`<button type="button" role="tab" class="tab" aria-selected="${mus===v}" data-a="libmus" data-m="${v}">${t}</button>`).join('')}</div>
  <ul class="card plain" id="lib-list" style="padding:4px 12px">${libList()}</ul>
  <p class="note" style="margin:0">Tap a move to see ${esc(buddy())} do it and add it to any day of your plan.</p></div>`+navBar()}

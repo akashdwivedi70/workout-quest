@@ -1,10 +1,18 @@
 /* VOICE: friendly bright pixel-art game that stays calm and readable at the gym
    IDEA: a sunny 16-bit overworld where each workout is a stage and Sky is your companion
    PICTURE: sky, layered green hills, pixel trees, grass and a dirt path with Sky standing on it
-   COLOUR and TYPE: sky blue and greens, white cards with navy outlines, one red accent; Jersey 15 pixel font for all text (clear 3/5/8)
+   COLOUR and TYPE: sky blue and greens, white cards with navy outlines; red = main action, blue = where you are, green = done;
+   Jersey 15 pixel font; text sizes --t1..--t4 plus --t5/--t6 for big numbers; one corner (--r); spacing on a 4/8 px grid; night palette on body.night
    LAYOUT: phone column; scene with a white sign; cards; chunky red buttons; bottom nav */
-:root{color-scheme:light;--fh:'Jersey 15',ui-monospace,monospace;--fb:'Jersey 15',ui-monospace,monospace;--bg:#EEF7FF;--ink:#24304A;--mute:#5A6680;--line:#E3EAF5;--red:#D93A30;--green:#2F8A43;--gbg:#E7F8E4;--soft:#E3F2FF}
+:root{color-scheme:light;--fh:'Jersey 15',ui-monospace,monospace;--fb:'Jersey 15',ui-monospace,monospace;
+ --page:#D6ECFF;--bg:#EEF7FF;--card:#fff;--ink:#24304A;--edge:#24304A;--shade:rgba(36,48,74,.18);--mute:#5A6680;--line:#E3EAF5;--soft:#E3F2FF;
+ --red:#D93A30;--red2:#F0584C;--green:#2F8A43;--gtx:#1F6B32;--gbg:#E7F8E4;--lit:#5DB443;--blue:#2F6FD6;--bbg:#E6F0FF;--warn:#A9550A;
+ --onb:#fff;--chip:#F7FAFF;--dash:#A9B6CC;--tilebd:#C9D6EA;--colbg:#A6DBFF;
+ --t1:15px;--t2:18px;--t3:22px;--t4:30px;--t5:40px;--t6:52px;--r:10px;--r2:4px}
+body.night{color-scheme:dark;--page:#0B1020;--bg:#141B2F;--card:#212B46;--ink:#EEF3FF;--edge:#060A15;--shade:rgba(0,0,0,.45);--mute:#A6B3CF;--line:#33405F;--soft:#2A3656;
+ --green:#6FD483;--gtx:#93E6A4;--gbg:#1C3A2A;--blue:#8DB8FF;--bbg:#22345A;--warn:#F2A541;--onb:#0B1020;--chip:#1B2440;--dash:#4D5B7E;--tilebd:#3B4869;--colbg:#3E5B91}
+body.clearfont{--t1:14px;--t2:16px;--t3:19px;--t4:26px;--t5:34px;--t6:46px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#D6ECFF;color:var(--ink);font:400 22px/1.3 var(--fb);overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t3)/1.3 var(--fb);overflow-x:clip;-webkit-text-size-adjust:100%}
 .px{font-family:var(--fb);font-weight:400;font-variant-numeric:tabular-nums lining-nums}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cl{left:var(--x)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition:none!important}.cl{left:var(--x)}}

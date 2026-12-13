@@ -5,7 +5,7 @@ function wet(){const f=P().fx;if(f==='sun')return false;if(f==='rain')return tru
 const cloudSvg=(w,g)=>`<svg aria-hidden="true" style="display:block" width="${w}" height="${Math.round(w*6/16)}" viewBox="0 0 16 6" shape-rendering="crispEdges"><g fill="${g?'#C3CDDC':'#FFFFFF'}"><rect x="5" y="0" width="5" height="1"/><rect x="3" y="1" width="9" height="1"/><rect x="2" y="2" width="12" height="2"/><rect x="0" y="4" width="16" height="1"/></g><rect x="0" y="5" width="16" height="1" fill="${g?'#97A5BD':'#D9EEFF'}"/></svg>`;
 function clouds(h,g){const L=g?[[104,.05,54,0],[80,.2,46,.3],[120,.1,62,.55],[70,.32,40,.75],[92,.25,50,.12]]:[[72,.24,90,0],[52,.38,70,.4],[88,.1,110,.72],[44,.3,64,.2]];
  return L.map(([w,ty,dur,ph],i)=>`<div class="cl" style="--x:${[58,8,30,80,44][i]}%;top:${Math.round(h*ty)}px;animation-duration:${dur}s;animation-delay:${(-(Date.now()%(dur*1000))/1000-ph*dur).toFixed(2)}s">${cloudSvg(w,g)}</div>`).join('')}
-function sceneOpen(h,bx,ht){const g=wet();let bolt='';if(g){const bh=ht-18,bw=Math.round(bh*8/19);bolt=`<svg class="bolt" aria-hidden="true" style="left:${bx}%;top:18px;animation-delay:${phase(11)}" width="${bw}" height="${bh}" viewBox="0 0 8 19" shape-rendering="crispEdges"><g fill="#FFF3A6">${BOLT.map(a=>`<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}"/>`).join('')}</g></svg>`}return`<section class="scene${g?' wet':''}" style="height:${h}px">${clouds(h,g)}${bolt}`}
+function sceneOpen(h,bx,ht){const g=wet();let bolt='';if(g){const bh=ht-18,bw=Math.round(bh*8/19);bolt=`<svg class="bolt" aria-hidden="true" style="left:${bx}%;top:18px;animation-delay:${phase(11)}" width="${bw}" height="${bh}" viewBox="0 0 8 19" shape-rendering="crispEdges"><g fill="#FFF3A6">${BOLT.map(a=>`<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}"/>`).join('')}</g></svg>`}return`<section class="scene${g?' wet':''}" style="height:${h}px">${!g&&isNight()?starLayer(h):''}${clouds(h,g)}${bolt}`}
 const BOLT=[[5,0,2,4],[4,4,2,2],[3,6,2,2],[3,8,5,1],[5,9,2,2],[4,11,2,2],[3,13,2,2],[2,15,2,2],[2,17,1,2]];
 function wxLayer(g){if(!wet())return'';const L=phase(11),now=Date.now();
  const spl=[7,26,47,66,86].map((x,i)=>`<i class="spl" style="left:${x}%;bottom:${g-5}px;animation-delay:${(-(now%900)/1000-i*.37).toFixed(2)}s"></i>`).join('');
@@ -29,5 +29,12 @@ const buddy=()=>P().buddy||'Sky';
 function topBefore(id,sid,startedAt){let t=null;Object.values(S.sessions).forEach(z=>{if(z.id!==sid&&z.startedAt<startedAt&&z.ex&&z.ex[id]&&z.ex[id].length){const m=Math.max(...z.ex[id].map(q=>num(q.w)));t=t==null?m:Math.max(t,m)}});return t}
 let AC=null;
 function ensureAC(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
-function beep(f,ms){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+ms/1000)}catch(e){}}
+const sndOn=()=>P().sound!=='off';
+function beep(f,ms){try{if(!AC||!sndOn())return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+ms/1000)}catch(e){}}
 
+function tune(seq,vol){try{if(!AC||!sndOn())return;let t=AC.currentTime+.01;seq.forEach(([f,ms])=>{if(f){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(vol||.04,t);g.gain.setValueAtTime(0,t+ms/1000*.92);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+ms/1000)}t+=ms/1000})}catch(e){}}
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+/* night sky: auto from 7 pm to 6 am */
+const isNight=()=>{const t=P().theme||'auto';if(t==='night')return true;if(t==='day')return false;const h=new Date().getHours();return h>=19||h<6};
+const STARS=[[6,.12,2],[14,.34,3],[22,.08,2],[31,.22,2],[38,.46,2],[47,.1,3],[55,.3,2],[63,.06,2],[70,.4,2],[78,.16,3],[86,.28,2],[93,.1,2],[18,.52,2],[60,.5,2],[90,.48,3],[42,.3,2]];
+const starLayer=h=>`<div class="stars" aria-hidden="true">${STARS.map(([x,y,z],i)=>`<i class="star${z===3?' b':''}" style="left:${x}%;top:${Math.round(h*y)}px;animation-delay:${-(i*0.7).toFixed(1)}s"></i>`).join('')}</div>`;

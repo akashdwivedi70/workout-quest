@@ -7,7 +7,7 @@ const A={
  end:()=>{st.modal={t:'end'};render()},
  keep:()=>{st.modal=null;go('today')},
  discard:()=>{const m=st.modal;if(!m.confirm){m.confirm=true;render();return}restStop();const s=cur();if(s){dropSession(s.id);P().current=null;saveProfile()}st.modal=null;go('today')},
- finish:()=>{restStop();ensureAC();beep(523,90);setTimeout(()=>beep(784,160),110);finish()},
+ finish:()=>{restStop();ensureAC();finish()},
  golift:()=>{stopTimer();const s=cur();if(!s){go('today');return}st.ei=firstOpen(s);go('log')},
  ckback:()=>{stopTimer();go('today')},
  ckdone:()=>{stopTimer();st.ck=null;go('today')},
@@ -17,13 +17,14 @@ const A={
   else st.timer={k:d.k,t:it.t,phase:1,phases:it.t.type==='reps'?it.t.reps:it.t.type==='sides'?2:1,left:it.t.secs*1000,end:Date.now()+it.t.secs*1000,run:true};
   if(st.timer.run&&!tickH)tickH=setInterval(tick,200);render()},
  step:d=>{const s=cur();if(!s)return;const x=slots(s.day,s)[st.ei];const k=s.id+':'+x.id;const dr=st.draft[k];if(!dr)return;const dir=+d.d;
-  if(d.f==='w')dr.w=Math.max(0,r1(num(dr.w)+dir*incU(x.ex)));else dr.r=Math.max(0,Math.round(num(dr.r))+dir*(x.ex.k==='time'?5:1));render()},
+  if(d.f==='w')dr.w=Math.max(0,r1(num(dr.w)+dir*incU(x.ex)));else dr.r=Math.max(0,Math.round(num(dr.r))+dir*(x.ex.k==='time'?5:1));
+  const i=document.getElementById(d.f==='w'?'in-w':'in-r');if(!i){render();return}i.value=dr[d.f];i.classList.remove('bump');void i.offsetWidth;i.classList.add('bump');if(d.f==='w'){const p=document.getElementById('plates');if(p)p.textContent=plateText(dr.w)}},
  logset:()=>{const s=cur();if(!s)return;const x=slots(s.day,s)[st.ei];const k=s.id+':'+x.id;const dr=st.draft[k];if(!dr)return;const r=Math.round(num(dr.r));if(r<=0)return;
   const z={r};if(x.ex.k==='load'||x.ex.k==='bw')z.w=r1(num(dr.w));else z.w=0;
   const prevArr=s.ex[x.id]||[];const tb=(x.ex.k==='load'||x.ex.k==='bw')&&!x.ex.assist?topBefore(x.id,s.id,s.startedAt):null;const curTop=prevArr.length?Math.max(...prevArr.map(q=>num(q.w))):-1;const newTop=tb!=null&&z.w>tb&&curTop<=tb;
-  (s.ex[x.id]=s.ex[x.id]||[]).push(z);saveSession(s);restStart(s.id,restSecs(x,st.ei));ensureAC();beep(880,70);if(newTop)setTimeout(()=>beep(1175,120),90);st.flash=s.ex[x.id].length-1;st.toast=newTop?'+60 XP! New top':'+10 XP';
+  (s.ex[x.id]=s.ex[x.id]||[]).push(z);saveSession(s);restStart(s.id,restSecs(x,st.ei));ensureAC();tune(newTop?[[880,50],[1320,60],[0,30],[1175,80],[1568,140]]:[[880,50],[1320,60]]);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}st.flash=s.ex[x.id].length-1;st.toast=newTop?'+60 XP! New top':'+10 XP';
   const html=vLog();app.innerHTML=html+vModal();st.flash=-1;st.toast=null},
- next:()=>{const s=cur();if(!s)return;st.ei=Math.min(st.ei+1,slots(s.day,s).length-1);go('log')},
+ next:()=>{st.more=null;const s=cur();if(!s)return;st.ei=Math.min(st.ei+1,slots(s.day,s).length-1);go('log')},
  prev:()=>{st.ei=Math.max(0,st.ei-1);go('log')},
  moves:()=>{st.modal={t:'moves'};render()},
  jump:d=>{st.ei=+d.i;st.modal=null;go('log')},
@@ -72,9 +73,16 @@ const A={
 };
 Object.assign(A,SETUP_A,CUSTOM_A,FAANG_A);
 app.addEventListener('input',e=>{if(e.target&&e.target.id==='lib-q'){st.libq=e.target.value;const L=document.getElementById('lib-list');if(L)L.innerHTML=libList()}});
-app.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const f=A[t.dataset.a];if(f)f(t.dataset,e)});
+let holdT=0,holdI=0,held=false;const holdEnd=()=>{clearTimeout(holdT);clearInterval(holdI);holdT=holdI=0};
+app.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=step]');if(!b||b.disabled)return;held=false;holdEnd();const d=Object.assign({},b.dataset);holdT=setTimeout(()=>{held=true;A.step(d);holdI=setInterval(()=>A.step(d),90)},420)});
+['pointerup','pointercancel','blur'].forEach(n=>window.addEventListener(n,holdEnd));app.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('[data-a=step]'))holdEnd()});
+app.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.in){t._fresh=true;setTimeout(()=>{try{t.select()}catch(_){}},0)}});
+app.addEventListener('click',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.in&&t._fresh){t._fresh=false;try{t.select()}catch(_){}}});
+app.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.in){e.preventDefault();t.blur()}});
+document.addEventListener('touchstart',()=>{},{passive:true});
+app.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;if(t.dataset.a==='step'&&held){held=false;return}const f=A[t.dataset.a];if(f)f(t.dataset,e)});
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ck){markCk(t.dataset.ck,t.checked);if(t.checked&&st.timer&&st.timer.k===t.dataset.ck)stopTimer();render()}});
-app.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.in)return;const s=cur();if(!s)return;const x=slots(s.day,s)[st.ei];const dr=st.draft[s.id+':'+x.id];if(dr)dr[t.dataset.in]=t.value;if(t.dataset.in==='w'){const p=document.getElementById('plates');if(p)p.textContent=plateText(t.value)}});
+app.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.in)return;{const v=t.value.replace(',','.').replace(t.dataset.in==='w'?/[^0-9.]/g:/[^0-9]/g,'');if(v!==t.value)t.value=v}const s=cur();if(!s)return;const x=slots(s.day,s)[st.ei];const dr=st.draft[s.id+':'+x.id];if(dr)dr[t.dataset.in]=t.value;if(t.dataset.in==='w'){const p=document.getElementById('plates');if(p)p.textContent=plateText(t.value)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.modal){st.modal=null;render()}});
 document.head.insertAdjacentHTML('beforeend','<style id="sky-anim">'+animCSS()+'</style>');
 ensurePlan();

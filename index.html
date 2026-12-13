@@ -125,7 +125,7 @@ ul.plain{list-style:none;margin:0;padding:0}
 .opt .cur{width:14px;color:var(--red);font-weight:400;flex:none}
 .tag{font-size:14px;font-weight:400;color:#1F6B32;background:var(--gbg);border:2px solid var(--green);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:16px;font-weight:400;color:var(--mute)}
-.fld input,.fld textarea{background:#fff;border:3px solid var(--ink);border-radius:10px;color:var(--ink);font:400 20px var(--fb);padding:10px}
+.fld select{background:#fff;border:3px solid var(--ink);border-radius:10px;color:var(--ink);font:400 20px var(--fb);padding:10px;min-height:52px;width:100%}.fld select:disabled{opacity:.6}.fld input,.fld textarea{background:#fff;border:3px solid var(--ink);border-radius:10px;color:var(--ink);font:400 20px var(--fb);padding:10px}
 .fld input{font:400 28px var(--fb);font-variant-numeric:tabular-nums}
 </style>
 
@@ -274,7 +274,7 @@ const SPLITS={
  4:{name:'Upper / Lower',days:[['Upper A',['vpull','hpush','hpull','side','rear','bi','tri']],['Lower A',['squat','hinge','lunge','hamcurl','quadiso','calf','core1','core2']],['Upper B',['ipush','hpull','vpush','vpull','fly','rear','bi','tri']],['Lower B',['squat','glute','hamcurl','quadiso','calf','core2','core1']]]},
  5:{name:'Upper / Lower + PPL',days:[['Upper',['vpull','hpush','hpull','side','rear','bi','tri']],['Lower',['squat','hinge','lunge','hamcurl','quadiso','calf','core1']],['Push',['ipush','vpush','hpush','side','fly','tri']],['Pull',['vpull','hpull','rear','bi','bi','core2']],['Legs',['squat','glute','lunge','hamcurl','calf','core1']]]},
  6:{name:'Push / Pull / Legs',days:[['Push A',['hpush','vpush','ipush','side','fly','tri']],['Pull A',['vpull','hpull','hpull','rear','bi','core1']],['Legs A',['squat','hinge','lunge','hamcurl','quadiso','calf','core2']],['Push B',['ipush','vpush','hpush','side','fly','tri']],['Pull B',['vpull','hpull','hpull','rear','bi','core2']],['Legs B',['squat','glute','lunge','hamcurl','quadiso','calf','core1']]]}};
-const eqOK=(id,a)=>{const e=EX[id].eq;return a.eq==='gym'?true:a.eq==='db'?(e==='d'||e==='b'||(e==='p'&&a.bar)):(e==='b'||(e==='p'&&a.bar))};
+const eqOK=(id,a)=>{const e=EX[id].eq;if(e==='any')return true;return a.eq==='gym'?true:a.eq==='db'?(e==='d'||e==='b'||(e==='p'&&a.bar)):(e==='b'||(e==='p'&&a.bar))};
 const achesOK=(id,a)=>!(EX[id].av||[]).some(x=>(a.aches||[]).includes(x));
 const RFB={vpush:['side'],ipush:['hpush'],fly:['ipush','hpush'],vpull:['hpull'],hpull:['vpull'],quadiso:['lunge','squat'],hamcurl:['hinge','glute'],glute:['hinge']};
 function cands(role,a){let l=(ROLES[role]||[]).filter(id=>EX[id]&&eqOK(id,a)&&achesOK(id,a));
@@ -320,13 +320,24 @@ const bwShow=kg=>BWU()==='lb'?kg*2.20462:kg,bwIn=v=>BWU()==='lb'?v/2.20462:v;
 const PANIM={chest:'bench',back:'pullup',shoulders:'raise',arms:'curl',quads:'squat',hams:'hinge',calves:'calf',core:'jacks'};
 const animFor=id=>MOVE_ANIM[id]||({ohp:'ohp',dbohp:'ohp',pikepush:'ohp',chinup:'pullup'})[id]||PANIM[EX[id]&&EX[id].m]||'curl';
 function swapOpts(base){const a=Object.assign({},eqAns(),{aches:aches()}),e=EX[base];const l=[base].concat(e.alts||[]);
- Object.keys(EX).forEach(id=>{if(EX[id].pt===e.pt&&!l.includes(id))l.push(id)});
+ Object.keys(EX).forEach(id=>{if(!EX[id].arch&&(e.pt?EX[id].pt===e.pt:EX[id].m===e.m)&&!l.includes(id))l.push(id)});
  return l.filter((id,i)=>i===0||(EX[id]&&eqOK(id,a)&&achesOK(id,a))).slice(0,6)}
 function normPlan(r){if(!r||typeof r!=='object'||!Array.isArray(r.days)||!r.days.length||r.days.length>7)return null;const ids=[];
  const ds=r.days.map(d=>{if(!d||typeof d.id!=='string'||!/^[A-Za-z0-9_-]{1,12}$/.test(d.id)||ids.includes(d.id)||!Array.isArray(d.slots))return null;ids.push(d.id);
   const sl=d.slots.filter(a=>Array.isArray(a)&&EX[a[0]]).slice(0,12).map(a=>{const lo=Math.min(300,Math.max(1,Math.round(num(a[2]))||8));return[a[0],Math.min(8,Math.max(1,Math.round(num(a[1]))||3)),lo,Math.min(300,Math.max(lo,Math.round(num(a[3]))||lo)),typeof a[4]==='string'?a[4].slice(0,12):'',typeof a[5]==='string'?a[5].slice(0,160):'']});
-  return sl.length?{id:d.id,n:typeof d.n==='string'&&d.n.trim()?d.n.trim().slice(0,20):'Day',slots:sl}:null});
+  return{id:d.id,n:typeof d.n==='string'&&d.n.trim()?d.n.trim().slice(0,20):'Day',slots:sl}});
  if(ds.some(d=>!d))return null;return{v:1,name:typeof r.name==='string'?r.name.slice(0,40):'My plan',preset:typeof r.preset==='string'?r.preset.slice(0,12):'custom',rules:r.rules==='neck'?'neck':undefined,days:ds}}
+/* ---------- your own exercises (core: runs before saved profiles are read) ---------- */
+const CMUS=['back','chest','shoulders','arms','quads','hams','calves','core'];
+function normCustom(r){const o={};if(!r||typeof r!=='object'||Array.isArray(r))return o;
+ Object.keys(r).slice(0,150).forEach(id=>{const c=r[id];if(!/^c_[a-z0-9]{4,14}$/.test(id)||!c||typeof c!=='object'||typeof c.n!=='string'||!c.n.trim())return;
+  o[id]={n:c.n.trim().slice(0,30),k:['load','bw','reps','time'].includes(c.k)?c.k:'load',m:CMUS.includes(c.m)?c.m:'core',inc:[2.5,5,10].includes(+c.inc)?+c.inc:5,
+   per:['','per side','per arm','per leg'].includes(c.per)?c.per:'',cue:typeof c.cue==='string'?c.cue.trim().slice(0,140):'',arch:!!c.arch}});return o}
+function applyCustom(o){Object.keys(EX).forEach(id=>{if(id.startsWith('c_'))delete EX[id]});
+ Object.keys(o||{}).forEach(id=>{const c=o[id];EX[id]={n:c.n,k:c.k,m:c.m,inc:c.k==='load'||c.k==='bw'?c.inc:undefined,per:c.per,cue:c.cue||'Your own exercise.',eq:'any',pt:'',av:[],custom:true,arch:c.arch}})}
+const usedInHistory=id=>Object.values(S.sessions).some(s=>s&&s.ex&&Array.isArray(s.ex[id])&&s.ex[id].length);
+const activeDays=()=>{const a=days().filter(d=>{const x=dayOf(d);return x&&x.slots.length});return a.length?a:days()};
+const newDayId=()=>{const ids=days();let i=ids.length+1;while(ids.includes('D'+i))i++;return'D'+i};
 function ensurePlan(){const p=P();if(p.plan)return;
  if(Object.keys(S.sessions).length||p.stars>0||p.week>1||p.block>1||p.doneDays.length||p.bw.length){p.plan=presetPlan();if(!p.wu)p.wu='lb';if(!p.bwu)p.bwu='kg';saveProfile()}}
 
@@ -524,7 +535,7 @@ function beep(f,ms){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createG
 const LS='workout-quest-v1';
 const defProfile=()=>({v:2,block:1,week:1,doneDays:[],pick:null,stars:0,swaps:{},bw:[],current:null,buddy:'Sky',fx:'auto',created:Date.now()});
 function normP(raw){const p=Object.assign(defProfile(),raw||{});
- p.plan=normPlan(raw&&raw.plan)||undefined;delete p.music;p.setup=normSetup(raw&&raw.setup);if(!['lb','kg'].includes(p.wu))delete p.wu;if(!['lb','kg'].includes(p.bwu))delete p.bwu;const DS=p.plan?p.plan.days.map(d=>d.id):LEGACY_DAYS;
+ p.custom=normCustom(raw&&raw.custom);applyCustom(p.custom);p.plan=normPlan(raw&&raw.plan)||undefined;delete p.music;p.setup=normSetup(raw&&raw.setup);if(!['lb','kg'].includes(p.wu))delete p.wu;if(!['lb','kg'].includes(p.bwu))delete p.bwu;const DS=p.plan?p.plan.days.map(d=>d.id):LEGACY_DAYS;
  if(raw&&raw.week==null){const n=Math.max(0,Math.floor(num(raw.n)));p.week=Math.min(4,Math.floor(n/4)+1);p.doneDays=LEGACY_DAYS.slice(0,n%4)}
  delete p.n;p.doneDays=Array.isArray(p.doneDays)?p.doneDays.filter((d,i,a)=>DS.includes(d)&&a.indexOf(d)===i):[];
  p.week=Math.min(4,Math.max(1,Math.floor(num(p.week))||1));p.block=Math.max(1,Math.floor(num(p.block))||1);p.stars=Math.max(0,Math.floor(num(p.stars)));
@@ -568,7 +579,7 @@ async function connect(){
 /* ---------- model ---------- */
 const st={view:'today',ei:0,ck:null,modal:null,draft:{},statsEx:null,planWeek:null,clear:null,timer:null,flash:-1,toast:null,hop:false,show:0,q:null,ed:null,demo:null};
 const P=()=>S.profile;
-const pos=()=>{const p=P(),D=days();const day=p.pick&&D.includes(p.pick)&&!p.doneDays.includes(p.pick)?p.pick:(D.find(d=>!p.doneDays.includes(d))||D[0]);return{week:p.week,day,n:D.length,di:D.indexOf(day),done:p.doneDays}};
+const pos=()=>{const p=P(),D=days(),AD=activeDays();const day=p.pick&&D.includes(p.pick)&&!p.doneDays.includes(p.pick)?p.pick:(AD.find(d=>!p.doneDays.includes(d))||D.find(d=>!p.doneDays.includes(d))||D[0]);return{week:p.week,day,n:AD.length,di:D.indexOf(day),done:p.doneDays}};
 const cur=()=>{const id=P().current;const s=id&&S.sessions[id];return s&&!s.done?s:null};
 const sorted=()=>Object.values(S.sessions).sort((a,b)=>a.startedAt-b.startedAt);
 function slots(day,s){const dd=dayOf(day);return(dd?dd.slots:[]).map((a,i)=>{const key=day+'.'+i,sw=P().swaps[key];let id=a[0];
@@ -602,7 +613,7 @@ function summary(s){let sets=0,vol=0,incr=0;const recs=[];const prev=sorted().fi
  return{sets,vol:Math.round(vol),incr,mins:Math.max(1,Math.round(((s.finishedAt||Date.now())-s.startedAt)/60000)),recs}}
 function finish(){const s=cur();if(!s)return;const X0=xpInfo();s.done=true;s.finishedAt=Date.now();const sm=summary(s);const p=P();p.stars=(p.stars||0)+1;let blockClear=false;const ob=p.block;
  if(!p.doneDays.includes(s.day))p.doneDays.push(s.day);p.pick=null;
- if(days().every(d=>p.doneDays.includes(d))){p.doneDays=[];p.week+=1;if(p.week>4){p.week=1;p.block+=1;blockClear=true}}p.current=null;saveSession(s);saveProfile();
+ if(activeDays().every(d=>p.doneDays.includes(d))){p.doneDays=[];p.week+=1;if(p.week>4){p.week=1;p.block+=1;blockClear=true}}p.current=null;saveSession(s);saveProfile();
  const X1=xpInfo();const xpGain=sm.sets*10+sm.incr*50+(X1.weeks-X0.weeks)*100;const before=lvlFrom(Math.max(0,X1.xp-xpGain)).L;
  st.clear=Object.assign({sid:s.id,day:s.day,dn:dayName(s.day,s),blockClear,ob,xpGain,lvUp:X1.L>before,lvTo:X1.L},sm);st.modal=null;go('clear')}
 
@@ -624,15 +635,15 @@ function vToday(){const p=pos(),s=cur(),day=s?s.day:p.day,wk=s?s.week:p.week,sl=
  ${dm?spr(animFor(dm),5,'right:6px;bottom:46px',{act:'undemo',aria:bn+' doing '+EX[dm].n+'. Tap to stop.'}):patrol(bn)}
  <div class="bubble" style="right:12px;top:${dm?64:90}px;max-width:150px">${esc(dm?EX[dm].n:skyLine(day,wk,s))}</div>
  <div class="topbar"><span class="pill">Week ${wk} of 4 · ${p.done.length}/${p.n} done</span><button type="button" class="pill" data-a="nav" data-v="sky" aria-label="${esc(bn)}, level ${X.L}">${esc(bn)} Lv ${X.L}<span aria-hidden="true" style="display:flex;width:44px;height:10px;border:2px solid #24304A;border-radius:3px;overflow:hidden;background:#E3EAF5"><span style="width:${Math.round(X.cur/X.need*100)}%;background:#5DB443"></span></span></button></div>
- <div class="sign" style="top:60px;width:min(200px,50%)"><span class="k">${s?'IN PROGRESS':'TODAY’S STAGE'}</span><h1>${esc(dayName(day,s))}</h1><span class="s">${sl.length} moves · ${s?done+' sets done':'about '+estMins(day,wk)+' min'}${wk===4?' · deload':''}</span></div></section>
- <div class="wrap"><div class="grid4" style="grid-template-columns:repeat(${p.n===4?4:p.n===2?2:3},minmax(0,1fr))">${tiles}</div>${p.done.length<p.n-1&&!s?`<p class="note" style="margin:-6px 0 0">Tap any workout to do it today. The week clears when all ${p.n} are done.</p>`:''}
- <section class="card" aria-label="Today’s moves"><div class="row" style="padding-bottom:4px"><h2>Today’s moves</h2><span class="lbl">LAST TIME</span></div><ul class="plain">${mv}<li class="mv note" style="min-height:30px;font-size:16px">${dm?'Tap a move again to stop':(sl.length>3?'and '+(sl.length-3)+' more · ':'')+'Tap a move to see '+esc(bn)+' do it'}</li></ul></section>
- <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px">${s?`<button class="btn" type="button" data-a="resume">Resume ▶</button><button class="btn w" type="button" data-a="end">End</button>`:`<button class="btn" type="button" data-a="start">Start warm-up ▶</button><button class="btn w" type="button" data-a="skip">Skip</button>`}</div>
+ <div class="sign" style="top:60px;width:min(200px,50%)"><span class="k">${s?'IN PROGRESS':'TODAY’S STAGE'}</span><h1>${esc(dayName(day,s))}</h1><span class="s">${sl.length?sl.length+' moves · '+(s?done+' sets done':'about '+estMins(day,wk)+' min')+(wk===4?' · deload':''):'No moves yet'}</span></div></section>
+ <div class="wrap"><div class="grid4" style="grid-template-columns:repeat(${days().length===4?4:days().length<=2?days().length:3},minmax(0,1fr))">${tiles}</div>${p.done.length<p.n-1&&!s?`<p class="note" style="margin:-6px 0 0">Tap any workout to do it today. The week clears when all ${p.n} are done.</p>`:''}
+ <section class="card" aria-label="Today’s moves"><div class="row" style="padding-bottom:4px"><h2>Today’s moves</h2><span class="lbl">LAST TIME</span></div><ul class="plain">${mv||'<li class="empty">No moves yet. Add some from the exercise library.</li>'}${sl.length?'':'<!--'}<li class="mv note" style="min-height:30px;font-size:16px">${dm?'Tap a move again to stop':(sl.length>3?'and '+(sl.length-3)+' more · ':'')+'Tap a move to see '+esc(bn)+' do it'}</li>${sl.length?'':'-->'}</ul></section>
+ <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px">${s?`<button class="btn" type="button" data-a="resume">Resume ▶</button><button class="btn w" type="button" data-a="end">End</button>`:sl.length?`<button class="btn" type="button" data-a="start">Start warm-up ▶</button><button class="btn w" type="button" data-a="skip">Skip</button>`:`<button class="btn" type="button" style="grid-column:1/-1" data-a="edit" data-d="${day}">Add moves to ${esc(dayName(day))} ▶</button>`}</div>
  <section class="card row" style="padding:8px 10px 8px 14px"><div style="display:flex;flex-direction:column"><span class="lbl">BODY WEIGHT</span><span class="px" style="font-size:28px">${lb?esc(bwShow(lb.kg).toFixed(1)):'--.-'} <span style="font-size:19px">${BWU()}</span> ${delta!=null?`<span class="grn" style="font:400 16px var(--fb)">${delta>=0?'+':''}${esc(delta.toFixed(1))} since ${esc(fmtYmd(bw[0].d))}</span>`:''}</span></div><button class="btn g sm" type="button" data-a="bw">Log</button></section></div>`+navBar()}
 
 function vCheck(){const s=st.ck&&S.sessions[st.ck.sid];if(!s){st.view='today';return vToday()}const mode=st.ck.mode,lower=isLower(s.day),bc=backCare();
  const items=(mode==='warm'?WARM:COOL).filter(it=>(!it.lower||lower)&&(!it.neck||bc));const done=s[mode]||{};const nd=items.filter(it=>done[it.k]).length;
- const curIdx=items.findIndex(it=>!done[it.k]);const first=slots(s.day,s)[0].ex.n;
+ const curIdx=items.findIndex(it=>!done[it.k]);const first=(slots(s.day,s)[0]||{ex:{n:'your first move'}}).ex.n;
  const rows=items.map((it,j)=>{const T=st.timer&&st.timer.k===it.k?st.timer:null;const isCur=(j===curIdx)||T;const d=it.d==='ramp'?'1–2 light sets of '+first:it.d;
   return`<li class="ck${done[it.k]?' done':''}${isCur&&!done[it.k]?' cur':''}"><input type="checkbox" id="ck-${it.k}" data-ck="${it.k}"${done[it.k]?' checked':''}><label for="ck-${it.k}"><span class="n">${esc(it.n)}</span><span class="d">${esc(d)}</span></label>${it.t&&!T&&!done[it.k]?`<button type="button" class="tbtn" data-a="tmr" data-k="${it.k}" aria-label="Start timer for ${esc(it.n)}">▶ ${tlabel(it.t)}</button>`:''}${done[it.k]?'<span class="grn" style="font-size:18px;font-weight:400">✓</span>':''}${T?`<div class="tm"><div class="row" style="justify-content:flex-start;gap:12px"><span class="big" id="tmr">${fmtT(T.run?T.end-Date.now():T.left)}</span><span class="mute" id="tph" style="font-size:18px;font-weight:400">${phaseText(T)}</span></div><button type="button" class="tbtn" data-a="tmr" data-k="${it.k}" aria-label="${T.run?'Pause':'Resume'} timer">${T.run?'❚❚':'▶'}</button></div>`:''}</li>`}).join('');
  return mini((mode==='warm'?'STAGE 0 · ':'BONUS · ')+esc(dayName(s.day,s).toUpperCase()),mode==='warm'?'Warm-up':'Cool-down','About 8 minutes',`<button class="cbtn" type="button" data-a="ckback" aria-label="Back">◀</button>`,`<button class="pill" type="button" data-a="${mode==='warm'?'golift':'ckdone'}">${mode==='warm'?'Skip':'Done'}</button>`,mode==='warm'?'jacks':'stretch')+
@@ -642,7 +653,7 @@ function vCheck(){const s=st.ck&&S.sessions[st.ck.sid];if(!s){st.view='today';re
  <p class="note" style="margin:0">${mode==='cool'?'Hold each stretch at a mild pull, never pain or tingling.'+(bc?' For the neck stretches, let gravity do the work: never pull on your head.':''):'Timers beep when they finish and tick the item for you.'}</p>
  ${mode==='warm'?`<button class="btn" type="button" data-a="golift" style="margin-top:auto">Start lifting ▶</button>`:`<button class="btn g" type="button" data-a="ckdone" style="margin-top:auto">Done ✓</button>`}</div>`}
 
-function vLog(){const s=cur();if(!s){st.view='today';return vToday()}const sl=slots(s.day,s);const i=Math.max(0,Math.min(st.ei,sl.length-1));st.ei=i;
+function vLog(){const s=cur();if(!s){st.view='today';return vToday()}const sl=slots(s.day,s);if(!sl.length){st.view='today';return vToday()}const i=Math.max(0,Math.min(st.ei,sl.length-1));st.ei=i;
  const x=sl[i],ex=x.ex,tgt=setsFor(x,s.week),logged=s.ex[x.id]||[],last=lastFor(x.id,s.id),sug=suggest(ex,x,s.week,last),d=draftFor(s,x,logged,last,sug);
  const W=WEEKS[s.week],showW=ex.k==='load'||ex.k==='bw',lastI=i===sl.length-1,complete=logged.length>=tgt;
  let banner='';
@@ -700,18 +711,20 @@ function vStats(){const all=sorted();const ids=[];for(let j=all.length-1;j>=0;j-
 
 function vPlan(){const p=pos();const w=st.planWeek||p.week;const W=WEEKS[w];const pl=plan(),su=P().setup,s0=cur();
  const daysH=days().map(dy=>{const sl=slots(dy,null);return`<section class="card"><div class="row" style="margin-bottom:4px"><h2>${esc(dayName(dy))}</h2><span style="display:flex;align-items:center;gap:8px">${w===p.week&&p.done.includes(dy)?'<span class="tag">✓ Done</span>':w===p.week&&dy===p.day?'<span class="lbl red">▶ TODAY</span>':''}<button type="button" class="tbtn" style="min-width:72px" data-a="edit" data-d="${dy}" aria-label="Edit ${esc(dayName(dy))}">✎ Edit</button></span></div>
-  <ul class="plain">${sl.map(x=>`<li><button type="button" class="mv mvb" data-a="movecard" data-id="${x.id}"><span>${esc(x.ex.n)}${x.swapped?' <span class="red" title="Swapped for this block">↺</span>':''}</span><span class="px" style="font-size:20px">${setsFor(x,w)} × ${esc(x.lo===x.hi?x.lo:x.lo+'–'+x.hi)}${x.ex.k==='time'?' s':''}</span></button></li>`).join('')}</ul></section>`}).join('');
- const sumTxt=su?[GOALS.find(g=>g[0]===su.goal)[1],su.days+' days',EQUIP.find(e=>e[0]===su.eq)[1]+(su.eq!=='gym'&&su.bar?' + pull-up bar':''),EXPS.find(e=>e[0]===su.exp)[1]].join(' · ')+(su.aches.length?' · Careful with: '+su.aches.map(x=>ACHES.find(z=>z[0]===x)[1].toLowerCase()).join(', '):''):'Ready-made Upper / Lower plan, picked to go easy on the neck and back.';
+  <ul class="plain">${sl.map(x=>`<li><button type="button" class="mv mvb" data-a="movecard" data-id="${x.id}"><span>${esc(x.ex.n)}${x.swapped?' <span class="red" title="Swapped for this block">↺</span>':''}</span><span class="px" style="font-size:20px">${setsFor(x,w)} × ${esc(x.lo===x.hi?x.lo:x.lo+'–'+x.hi)}${x.ex.k==='time'?' s':''}</span></button></li>`).join('')||'<li class="empty" style="padding:10px 0">No moves yet. Tap Edit to add some.</li>'}</ul></section>`}).join('');
+ const sumTxt=su&&su.own?'Your own plan · '+days().length+(days().length===1?' day':' days')+' a week':su?[GOALS.find(g=>g[0]===su.goal)[1],su.days+' days',EQUIP.find(e=>e[0]===su.eq)[1]+(su.eq!=='gym'&&su.bar?' + pull-up bar':''),EXPS.find(e=>e[0]===su.exp)[1]].join(' · ')+(su.aches.length?' · Careful with: '+su.aches.map(x=>ACHES.find(z=>z[0]===x)[1].toLowerCase()).join(', '):''):'Ready-made Upper / Lower plan, picked to go easy on the neck and back.';
  const seg=(act,cur0,opts)=>`<div class="grid2" role="group">${opts.map(([v,l])=>`<button type="button" class="tab" data-a="${act}" data-v="${v}" aria-pressed="${cur0===v}">${l}</button>`).join('')}</div>`;
  return mini('4-WEEK '+esc(pl.name.toUpperCase()),'Plan','Block '+P().block+' · week '+p.week,`<span></span>`,`<span class="pill">${p.done.length}/${p.n} done this week</span>`,'ohp')+
  `<div class="wrap"><div class="grid4" role="tablist" aria-label="Week">${[1,2,3,4].map(k=>`<button type="button" role="tab" class="tab" aria-selected="${k===w}" data-a="pw" data-w="${k}">Wk ${k}${k===p.week?' ★':''}</button>`).join('')}</div>
  <section class="card"><span class="lbl">WEEK ${w}</span><div style="margin-top:4px;font-size:19px;font-weight:400">${esc(W.rule)} Leave ${W.rir} reps in the tank.</div><div class="note" style="margin-top:6px">Rest 2–3 min on the first two moves, 60–90 s on the rest. Do the days in any order, and leave a rest day between hard sessions when you can. Tap any move to see how it’s done.</div></section>
  ${daysH}
+ ${days().length<7?`<button class="btn w sm" type="button" data-a="addday">+ Add a day</button>`:''}
+ <button class="btn w" type="button" data-a="lib">Exercise library ▸</button>
  ${backCare()?`<section class="card"><h2 style="margin-bottom:6px">Neck and back rules</h2><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:18px;font-weight:400"><li>Chin slightly tucked. Shoulders down and back on every pull and raise.</li><li>Discomfort up to about 3/10 that settles within 24 hours is fine. Worse than that: drop the weight or Swap the move.</li><li>Stop and see a doctor or physio if pain spreads into an arm, or comes with numbness, tingling, weakness or headaches.</li></ul></section>`
  :`<section class="card"><h2 style="margin-bottom:6px">Form rules</h2><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:18px;font-weight:400"><li>Control every rep. If the weight moves you, it’s too heavy.</li><li>Mild muscle soreness is normal. Sharp or joint pain isn’t: stop, go lighter, or Swap the move.</li><li>See a doctor or physio for pain that lingers, spreads, or comes with numbness or tingling.</li></ul></section>`}
  <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Your setup</h2><div style="font-size:18px;font-weight:400">${esc(sumTxt)}</div>
  <span class="lbl">LIFTS IN</span>${seg('wu',WU(),[['lb','Pounds (lb)'],['kg','Kilograms (kg)']])}<span class="lbl">BODY WEIGHT IN</span>${seg('bwu',BWU(),[['kg','Kilograms (kg)'],['lb','Pounds (lb)']])}
- <button class="btn w sm" type="button" data-a="redo">Redo setup and build a new plan</button><p class="note" style="margin:0">A new plan starts at week 1. Your history, records and ${esc(buddy())}’s XP stay.</p></section>
+ <button class="btn w sm" type="button" data-a="redo">Answer the questions for a new plan</button><button class="btn w sm" type="button" data-a="redoown">Build my own plan from scratch</button><p class="note" style="margin:0">A new plan starts at week 1. Your history, records and ${esc(buddy())}’s XP stay.</p></section>
  <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Save data</h2><div id="sync" style="font-size:18px;font-weight:400">${esc(syncText())}</div>
  <div class="grid2"><button class="btn w sm" type="button" data-a="copy">Copy backup</button><button class="btn w sm" type="button" data-a="restore">Restore</button></div>
  <button class="btn w sm" type="button" data-a="newblock">Start a new block</button></section></div>`+navBar()}
@@ -734,13 +747,14 @@ const EQUIP=[['gym','Full gym','Machines, cables, barbells and dumbbells.'],['db
 const EXPS=[['new','New to lifting','Less than 6 months.'],['some','Some experience','6 months to 2 years.'],['exp','Experienced','More than 2 years.']];
 const ACHES=[['neck','Neck'],['lowback','Lower back'],['midback','Upper or mid back'],['shoulders','Shoulders'],['knees','Knees']];
 const QSTEPS=['hello','buddy','goal','days','eq','exp','aches','unit','review'];
-const defAns=()=>Object.assign({buddy:buddy(),goal:'muscle',days:4,eq:'gym',bar:false,exp:'some',aches:[],unit:'lb'},P().setup?clone(P().setup):{},{buddy:buddy()});
+const defAns=()=>Object.assign({buddy:buddy(),odays:3,goal:'muscle',days:4,eq:'gym',bar:false,exp:'some',aches:[],unit:'lb'},P().setup?clone(P().setup):{},{buddy:buddy()});
 function normSetup(r){if(!r||typeof r!=='object')return undefined;const pick=(v,l,d)=>l.includes(v)?v:d;
- return{goal:pick(r.goal,['muscle','strength','fit'],'muscle'),days:pick(+r.days,[2,3,4,5,6],4),eq:pick(r.eq,['gym','db','home'],'gym'),bar:!!r.bar,exp:pick(r.exp,['new','some','exp'],'some'),aches:Array.isArray(r.aches)?r.aches.filter(x=>ACHES.some(a=>a[0]===x)):[],unit:pick(r.unit,['lb','kg'],'lb')}}
+ return{own:!!r.own,goal:pick(r.goal,['muscle','strength','fit'],'muscle'),days:pick(+r.days,[1,2,3,4,5,6,7],4),eq:pick(r.eq,['gym','db','home'],'gym'),bar:!!r.bar,exp:pick(r.exp,['new','some','exp'],'some'),aches:Array.isArray(r.aches)?r.aches.filter(x=>ACHES.some(a=>a[0]===x)):[],unit:pick(r.unit,['lb','kg'],'lb')}}
 const qopt=(k,v,label,desc,sel,multi)=>`<button type="button" role="${multi?'checkbox':'radio'}" class="opt" aria-checked="${sel}" data-a="qset" data-k="${k}" data-v="${v}"><span class="cur" aria-hidden="true">${sel?(multi?'✓':'▶'):''}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span>${esc(label)}</span>${desc?`<span class="mute" style="font-size:16px">${esc(desc)}</span>`:''}</span></button>`;
-function vSetup(){const q=st.q||(st.q={step:0,a:defAns()}),a=q.a,stp=QSTEPS[q.step],n=q.step,bn=a.buddy||'Sky';let body='',title='',k='SETUP · '+n+' OF 7';
+function vSetup(){const q=st.q||(st.q={step:0,a:defAns()}),a=q.a,stp=qsteps()[q.step],n=q.step,bn=a.buddy||'Sky';let body='',title='',k='SETUP · '+n+' OF '+(q.own?3:7);
  if(stp==='hello'){k='WELCOME';title='Workout Quest';
-  body=`<section class="card"><h2 style="margin-bottom:6px">Hi! I’m ${esc(bn)}.</h2><p style="margin:0;font-size:19px">I’m your gym buddy. Answer 7 quick questions and I’ll build a workout plan that fits your goal, your schedule and your gear. Every set you log earns me XP.</p></section>`}
+  body=`<section class="card"><h2 style="margin-bottom:6px">Hi! I’m ${esc(bn)}.</h2><p style="margin:0;font-size:19px">I’m your gym buddy. Answer 7 quick questions and I’ll build a plan that fits your goal, schedule and gear. Or build your own plan, day by day, from the exercise library. Every set you log earns me XP.</p></section>`}
+ else if(stp==='owndays'){title='Your week';body=`<div role="radiogroup" aria-label="Days per week">${[1,2,3,4,5,6,7].map(v=>qopt('odays',v,v+(v===1?' day':' days')+' a week','',+a.odays===v)).join('')}</div><p class="note" style="margin:0">Your plan starts with this many empty days. Next you’ll add moves to each one, and you can add or remove days any time in Plan.</p>`}
  else if(stp==='buddy'){title='Your buddy';body=`<section class="card" style="display:flex;flex-direction:column;gap:8px"><label class="fld">Name your gym buddy<input id="q-buddy" type="text" maxlength="16" value="${esc(bn)}" style="font:400 26px var(--fh)"></label><p class="note" style="margin:0">You can rename them later on their tab.</p></section>`}
  else if(stp==='goal'){title='Your goal';body=`<div role="radiogroup" aria-label="Goal">${GOALS.map(([v,l,d])=>qopt('goal',v,l,d,a.goal===v)).join('')}</div>`}
  else if(stp==='days'){title='Days a week';body=`<div role="radiogroup" aria-label="Days per week">${DAYOPT.map(([v,d])=>qopt('days',v,v+' days',d,a.days===v)).join('')}</div><p class="note" style="margin:0">Pick what you can keep up most weeks. You can do the days in any order.</p>`}
@@ -752,7 +766,8 @@ function vSetup(){const q=st.q||(st.q={step:0,a:defAns()}),a=q.a,stp=QSTEPS[q.st
   body=`<section class="card"><span class="lbl">${pl.days.length} DAYS A WEEK · 4-WEEK BLOCKS</span><p style="margin:4px 0 0;font-size:18px">Weeks 1–3 build up, week 4 is an easy week. ${esc(bn)} suggests when to add weight.</p></section>${pl.days.map(d=>`<section class="card"><h2 style="margin-bottom:4px">${esc(d.n)}</h2><ul class="plain">${d.slots.map(s=>`<li><button type="button" class="mv mvb" data-a="movecard" data-id="${s[0]}"><span>${esc(EX[s[0]].n)}</span><span class="px" style="font-size:19px">${s[1]} × ${s[2]===s[3]?s[2]:s[2]+'–'+s[3]}${EX[s[0]].k==='time'?' s':''}</span></button></li>`).join('')}</ul></section>`).join('')}<p class="note" style="margin:0">Tap a move to see how it’s done. You can swap, add or remove any move later in Plan → Edit.</p>`}
  const left=q.step>0?`<button class="cbtn" type="button" data-a="qback" aria-label="Back">◀</button>`:'<span></span>';
  const right=q.redo?`<button class="pill" type="button" data-a="qcancel">Cancel</button>`:'<span></span>';
- const next=stp==='hello'?`<button class="btn" type="button" data-a="qnext">Let’s go ▶</button>${q.redo?'':`<button class="btn w sm" type="button" data-a="restore">I have a backup</button>`}`
+ const next=stp==='hello'?`<button class="btn" type="button" data-a="qquiz">Answer 7 questions ▶</button><button class="btn w" type="button" data-a="qown">Build my own plan</button>${q.redo?'':`<button class="btn w sm" type="button" data-a="restore">I have a backup</button>`}`
+  :stp==='owndays'?`<button class="btn" type="button" data-a="qownmake">Create my plan ▶</button>`
   :stp==='review'?`<button class="btn" type="button" data-a="qdone">Start my plan ▶</button>`
   :`<button class="btn" type="button" data-a="qnext">${stp==='aches'&&!a.aches.length?'No aches ▶':'Next ▶'}</button>`;
  return mini(k,esc(title),'',left,right,stp==='hello'||stp==='review'?'jump':'idle')+`<div class="wrap">${body}<div style="display:flex;flex-direction:column;gap:10px;margin-top:auto">${next}</div></div>`}
@@ -773,23 +788,24 @@ function vEdit(){const e=st.ed,d=e&&dayOf(e.day);if(!e||!d){st.view='plan';retur
   <div class="er2"><div class="eg"><span class="lbl">SETS</span><div><button type="button" class="ob" data-a="edset" data-i="${i}" data-d="-1" aria-label="Fewer sets for ${esc(ex.n)}">−</button><span class="px">${a[1]}</span><button type="button" class="ob" data-a="edset" data-i="${i}" data-d="1" aria-label="More sets for ${esc(ex.n)}">+</button></div></div>
   <div class="eg"><span class="lbl">${ex.k==='time'?'SECONDS':'REPS'}</span><div><button type="button" class="ob" data-a="edrng" data-i="${i}" data-d="-1" aria-label="Lower range for ${esc(ex.n)}">−</button><span class="px" style="min-width:60px">${rg}</span><button type="button" class="ob" data-a="edrng" data-i="${i}" data-d="1" aria-label="Higher range for ${esc(ex.n)}">+</button></div></div></div></li>`}).join('');
  return mini('EDIT · '+esc(d.n.toUpperCase()),'Edit day','',`<button class="cbtn" type="button" data-a="edcancel" aria-label="Cancel">✕</button>`,`<button class="pill" type="button" data-a="edsave">Save</button>`,'curl')+
- `<div class="wrap"><section class="card"><label class="fld">Day name<input id="ed-name" type="text" maxlength="20" value="${esc(e.n)}" style="font:400 24px var(--fh)"></label></section>
+ `<div class="wrap">${e.fresh&&!nn?`<section class="card" style="border-color:var(--green)"><h2 style="margin-bottom:4px">Build ${esc(e.n)}</h2><p style="margin:0;font-size:18px;font-weight:400">Tap + Add a move to pick from the exercise library, or create your own exercise there. Set the sets and reps for each one, then Save.</p></section>`:''}<section class="card"><label class="fld">Day name<input id="ed-name" type="text" maxlength="20" value="${esc(e.n)}" style="font:400 24px var(--fh)"></label></section>
  <ul class="card plain" style="padding:4px 12px">${rows||'<li class="empty">No moves yet.</li>'}</ul>
  <button class="btn w" type="button" data-a="edadd" ${nn>=12?'disabled':''}>+ Add a move</button>
  <p class="note" style="margin:0">Sets are for week 2. Week 1 has one fewer, week 3 adds one on the first two moves, and week 4 halves them. Moves keep their history when you change the plan.</p>
- <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:auto"><button class="btn g" type="button" data-a="edsave" ${nn?'':'disabled'}>Save ${esc(e.n)} ✓</button><button class="btn w sm" type="button" data-a="edcancel">Cancel</button></div></div>`}
+ ${days().length>1?`<button class="btn w sm" type="button" data-a="deldayask">Delete this day</button>`:''}
+ <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:auto"><button class="btn g" type="button" data-a="edsave">Save ${esc(e.n)} ✓</button><button class="btn w sm" type="button" data-a="edcancel">Cancel</button></div></div>`}
 function pickModal(m){const a=Object.assign({},eqAns(),{aches:aches()});const cur0=m.row>=0?st.ed.slots[m.row][0]:null;
- let l=Object.keys(EX).filter(id=>(m.mus==='all'||EX[id].m===m.mus)&&(m.all||eqOK(id,a)));
+ let l=Object.keys(EX).filter(id=>!EX[id].arch&&(m.mus==='all'||EX[id].m===m.mus)&&(m.all||eqOK(id,a)));
  l.sort((x,y)=>(achesOK(y,a)-achesOK(x,a))||MUSALL.findIndex(z=>z[0]===EX[x].m)-MUSALL.findIndex(z=>z[0]===EX[y].m));
- return`<h3>${m.row>=0?'Change move':'Add a move'}</h3><div class="tabs" role="tablist" aria-label="Muscle">${[['all','All']].concat(MUSALL).map(([v,t])=>`<button type="button" role="tab" class="tab" aria-selected="${m.mus===v}" data-a="pkmus" data-m="${v}">${t}</button>`).join('')}</div>
- <div role="radiogroup" aria-label="Moves">${l.map(id=>{const e=EX[id],bad=!achesOK(id,a);return`<button type="button" role="radio" class="opt" aria-checked="${id===cur0}" data-a="pksel" data-id="${id}"><span class="cur" aria-hidden="true">${id===cur0?'▶':''}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span>${esc(e.n)}</span><span class="mute" style="font-size:16px">${esc(musName(e.m))} · ${esc(EQN[e.eq]||'Gym')}${bad?' · may bother your '+esc(e.av.filter(x=>a.aches.includes(x)).map(x=>(ACHES.find(z=>z[0]===x)||[0,x])[1].toLowerCase()).join(', ')):''}</span></span>${e.neck&&backCare()?'<span class="tag">Neck-friendly</span>':''}</button>`}).join('')||'<div class="empty">No moves here for your gear.</div>'}</div>
+ return`<h3>${m.row>=0?'Change move':'Add a move'}</h3><button type="button" class="btn w sm" data-a="cxnew">+ Create your own exercise</button><div class="tabs" role="tablist" aria-label="Muscle">${[['all','All']].concat(MUSALL).map(([v,t])=>`<button type="button" role="tab" class="tab" aria-selected="${m.mus===v}" data-a="pkmus" data-m="${v}">${t}</button>`).join('')}</div>
+ <div role="radiogroup" aria-label="Moves">${l.map(id=>{const e=EX[id],bad=!achesOK(id,a);return`<button type="button" role="radio" class="opt" aria-checked="${id===cur0}" data-a="pksel" data-id="${id}"><span class="cur" aria-hidden="true">${id===cur0?'▶':''}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span>${esc(e.n)}</span><span class="mute" style="font-size:16px">${esc(musName(e.m))} · ${esc(EQN[e.eq]||'Gym')}${bad?' · may bother your '+esc(e.av.filter(x=>a.aches.includes(x)).map(x=>(ACHES.find(z=>z[0]===x)||[0,x])[1].toLowerCase()).join(', ')):''}</span></span>${e.custom?'<span class="tag">Yours</span>':e.neck&&backCare()?'<span class="tag">Neck-friendly</span>':''}</button>`}).join('')||'<div class="empty">No moves here for your gear.</div>'}</div>
  <button type="button" class="btn w sm" data-a="pkall">${m.all?'Only show moves for my gear':'Show moves for all gear'}</button><button class="btn w sm" type="button" data-a="close">Cancel</button>`}
 function edNudge(i,dir){const a=st.ed.slots[i];const L=EX[a[0]].k==='time'?TRANGES:RANGES;let j=L.findIndex(r=>r[0]===a[2]&&r[1]===a[3]);
  if(j<0)j=L.reduce((b,r,k)=>Math.abs(r[0]-a[2])<Math.abs(L[b][0]-a[2])?k:b,0);else j=Math.min(L.length-1,Math.max(0,j+dir));a[2]=L[j][0];a[3]=L[j][1]}
 const SETUP_A={
- qnext:()=>{readBuddy();const q=st.q;if(!q)return;q.step=Math.min(QSTEPS.length-1,q.step+1);go('setup')},
+ qnext:()=>{readBuddy();const q=st.q;if(!q)return;q.step=Math.min(qsteps().length-1,q.step+1);go('setup')},
  qback:()=>{readBuddy();const q=st.q;if(!q)return;q.step=Math.max(0,q.step-1);go('setup')},
- qset:d=>{const a=st.q&&st.q.a;if(!a)return;if(d.k==='aches'){a.aches=a.aches.includes(d.v)?a.aches.filter(x=>x!==d.v):a.aches.concat(d.v)}else if(d.k==='bar')a.bar=!a.bar;else if(d.k==='days')a.days=+d.v;else a[d.k]=d.v;render()},
+ qset:d=>{const a=st.q&&st.q.a;if(!a)return;if(d.k==='aches'){a.aches=a.aches.includes(d.v)?a.aches.filter(x=>x!==d.v):a.aches.concat(d.v)}else if(d.k==='bar')a.bar=!a.bar;else if(d.k==='days')a.days=+d.v;else if(d.k==='odays')a.odays=+d.v;else a[d.k]=d.v;render()},
  qdone:()=>finishSetup(),
  qcancel:()=>{st.q=null;go('plan')},
  redo:()=>{const s=cur();if(s&&Object.keys(s.ex).length){st.modal={t:'info',h:'Finish your workout first',p:'You have a workout in progress. Finish or end it, then redo your setup.'};render();return}st.q={step:1,a:defAns(),redo:true};go('setup')},
@@ -806,13 +822,87 @@ const SETUP_A={
  pksel:d=>{const m=st.modal,e=st.ed;if(!m||!e||!EX[d.id])return;const a=Object.assign({},P().setup||{goal:'muscle',exp:'some'});
   if(m.row>=0){const old=e.slots[m.row];const k0=EX[old[0]].k,k1=EX[d.id].k;if((k0==='time')!==(k1==='time')||(k0==='reps')!==(k1==='reps')){const r=rx(d.id,m.row,a);old[2]=r[2];old[3]=r[3]}old[0]=d.id;old[4]=EX[d.id].per||'';old[5]=''}
   else e.slots.push(rx(d.id,e.slots.length,a));st.modal=null;render()},
- edsave:()=>{const e=st.ed;if(!e||!e.slots.length)return;const n=document.getElementById('ed-name');const p=P();if(!p.plan)p.plan=presetPlan();const d=p.plan.days.find(z=>z.id===e.day);if(!d)return;
-  d.n=((n?n.value:e.n)||'').trim().slice(0,20)||d.n;d.slots=e.slots;p.plan.preset='custom';Object.keys(p.swaps).forEach(k=>{if(k.split('.')[0]===e.day)delete p.swaps[k]});saveProfile();st.ed=null;go('plan')},
+ edsave:()=>{const e=st.ed;if(!e)return;const n=document.getElementById('ed-name');const p=P();if(!p.plan)p.plan=presetPlan();const d=p.plan.days.find(z=>z.id===e.day);if(!d)return;
+  d.n=((n?n.value:e.n)||'').trim().slice(0,20)||d.n;d.slots=e.slots;if(p.plan.preset!=='own')p.plan.preset='custom';Object.keys(p.swaps).forEach(k=>{if(k.split('.')[0]===e.day)delete p.swaps[k]});saveProfile();st.ed=null;go('plan')},
  edcancel:()=>{st.ed=null;go('plan')},
  wu:d=>{const p=P(),to=d.v==='kg'?'kg':'lb';if(WU()===to)return;const f=to==='kg'?0.45359237:2.20462262;
   Object.values(S.sessions).forEach(s=>{let ch=false;Object.keys(s.ex||{}).forEach(id=>{const e=EX[id];if(!e||(e.k!=='load'&&e.k!=='bw'))return;s.ex[id].forEach(z=>{z.w=Math.round(num(z.w)*f*2)/2;ch=true})});if(ch)saveSession(s)});
   p.wu=to;st.draft={};saveProfile();render()},
  bwu:d=>{P().bwu=d.v==='lb'?'lb':'kg';saveProfile();render()}
+};
+
+/* ---------- build-your-own plans, your own exercises, exercise library ---------- */
+const OSTEPS=['hello','buddy','unit','owndays'];
+const qsteps=()=>st.q&&st.q.own?OSTEPS:QSTEPS;
+const CTYPES=[['load','Weights (reps × weight)'],['bw','Bodyweight (+ optional weight)'],['reps','Reps only'],['time','Timed hold (seconds)']];
+const CPER=[['','Both sides together'],['per side','Per side'],['per arm','Per arm'],['per leg','Per leg']];
+EQN.any='Your own';
+function finishOwn(){const q=st.q;if(!q)return;readBuddy();const p=P(),s=cur();
+ if(s){if(Object.keys(s.ex).length)return;dropSession(s.id);p.current=null}
+ const n=Math.min(7,Math.max(1,+q.a.odays||3)),unit=q.a.unit==='kg'?'kg':'lb';
+ p.plan={v:1,name:'My plan',preset:'own',days:Array.from({length:n},(_,i)=>({id:'D'+(i+1),n:'Day '+(i+1),slots:[]}))};
+ p.setup={goal:'muscle',days:n,eq:'gym',bar:true,exp:'some',aches:[],unit,own:true};p.buddy=q.a.buddy||'Sky';p.wu=unit;p.bwu=unit;
+ p.doneDays=[];p.pick=null;p.swaps={};p.week=1;saveProfile();st.q=null;st.planWeek=null;st.ed={day:'D1',n:'Day 1',slots:[],fresh:true};
+ ensureAC();beep(523,90);setTimeout(()=>beep(784,160),110);go('edit')}
+function cxModal(m){const c=m.id?(P().custom||{})[m.id]:null,v=c||{n:'',k:'load',m:m.mus&&m.mus!=='all'?m.mus:'chest',inc:5,per:'',cue:''},used=!!(m.id&&usedInHistory(m.id)),U=WU();
+ const sel=(id,opts,cur0,dis)=>`<select id="${id}"${dis?' disabled':''}>${opts.map(([val,l])=>`<option value="${esc(val)}"${String(cur0)===String(val)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+ const incs=[[2.5,U==='kg'?'1 kg':'2.5 lb'],[5,U==='kg'?'2.5 kg':'5 lb'],[10,U==='kg'?'5 kg':'10 lb']];
+ return`<h3>${c?'Edit exercise':'Create your own exercise'}</h3>
+ <label class="fld">Name<input id="cx-n" type="text" maxlength="30" value="${esc(v.n)}" placeholder="e.g. Cable crunch" style="font:400 24px var(--fb)"></label>
+ <label class="fld">Muscle${sel('cx-m',MUSALL,v.m)}</label>
+ <label class="fld">Type${sel('cx-k',CTYPES,v.k,used)}</label>${used?'<p class="note" style="margin:-4px 0 0">The type is locked because you’ve already logged this exercise.</p>':''}
+ <label class="fld">Sides${sel('cx-p',CPER,v.per)}</label>
+ <label class="fld">Weight step${sel('cx-i',incs,v.inc)}</label>
+ <label class="fld">Form tip (optional)<input id="cx-c" type="text" maxlength="140" value="${esc(v.cue)}" placeholder="e.g. Slow on the way down" style="font:400 20px var(--fb)"></label>
+ <div id="cx-err" class="red" role="alert" style="font-size:16px"></div>
+ <button class="btn" type="button" data-a="cxsave">${c?'Save changes ✓':m.ret==='pick'?'Create and add ✓':'Create exercise ✓'}</button>
+ ${c?`<button class="btn w sm" type="button" data-a="cxdel">Remove from my exercises</button>`:''}
+ <button class="btn w sm" type="button" data-a="${m.ret==='pick'?'cxback':'close'}">Cancel</button>`}
+const musRank=m=>MUSALL.findIndex(z=>z[0]===m);
+function libList(){const mus=st.libm||'all',q=(st.libq||'').trim().toLowerCase();
+ const l=Object.keys(EX).filter(id=>!EX[id].arch&&(mus==='all'||EX[id].m===mus)&&(!q||EX[id].n.toLowerCase().includes(q)||musName(EX[id].m).toLowerCase().includes(q)))
+  .sort((x,y)=>musRank(EX[x].m)-musRank(EX[y].m)||EX[x].n.localeCompare(EX[y].n));
+ return l.map(libRow).join('')||'<li class="empty">No moves match. Try another word, or create your own above.</li>'}
+const libRow=id=>{const e=EX[id];return`<li><button type="button" class="mv mvb" data-a="libcard" data-id="${id}"><span>${esc(e.n)}${e.custom?' <span class="tag">Yours</span>':''}</span><span class="mute" style="font-size:15px;text-align:right;line-height:1.1">${esc(musName(e.m))}<br>${esc(EQN[e.eq]||'Gym')}</span></button></li>`};
+function vLib(){const mus=st.libm||'all',mine=Object.keys(EX).filter(id=>EX[id].custom&&!EX[id].arch).sort((x,y)=>EX[x].n.localeCompare(EX[y].n));
+ return mini('LIBRARY','Exercises','',`<button class="cbtn" type="button" data-a="libback" aria-label="Back to plan">◀</button>`,`<span class="pill">${Object.keys(EX).filter(id=>!EX[id].arch).length} moves</span>`,'jacks')+
+ `<div class="wrap"><section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row"><h2>My exercises</h2><span class="lbl">${mine.length}</span></div>${mine.length?`<ul class="plain">${mine.map(libRow).join('')}</ul>`:'<p class="note" style="margin:0">Exercises you create show up here.</p>'}<button class="btn" type="button" data-a="cxnew">+ Create your own exercise</button></section>
+ <label class="fld">Search all moves<input id="lib-q" type="search" value="${esc(st.libq||'')}" placeholder="e.g. row, squat, curl" autocomplete="off" style="font:400 22px var(--fb)"></label>
+ <div class="tabs" role="tablist" aria-label="Muscle">${[['all','All']].concat(MUSALL).map(([v,t])=>`<button type="button" role="tab" class="tab" aria-selected="${mus===v}" data-a="libmus" data-m="${v}">${t}</button>`).join('')}</div>
+ <ul class="card plain" id="lib-list" style="padding:4px 12px">${libList()}</ul>
+ <p class="note" style="margin:0">Tap a move to see ${esc(buddy())} do it and add it to any day of your plan.</p></div>`+navBar()}
+const CUSTOM_A={
+ qquiz:()=>{readBuddy();if(!st.q)return;st.q.own=false;st.q.step=1;go('setup')},
+ qown:()=>{readBuddy();if(!st.q)return;st.q.own=true;st.q.step=1;go('setup')},
+ qownmake:()=>finishOwn(),
+ redoown:()=>{const s=cur();if(s&&Object.keys(s.ex).length){st.modal={t:'info',h:'Finish your workout first',p:'You have a workout in progress. Finish or end it, then start a new plan.'};render();return}st.q={step:1,a:defAns(),redo:true,own:true};go('setup')},
+ addday:()=>{const p=P();if(!p.plan)p.plan=presetPlan();if(p.plan.days.length>=7)return;const id=newDayId(),n='Day '+(p.plan.days.length+1);
+  p.plan.days.push({id,n,slots:[]});if(p.plan.preset!=='own')p.plan.preset='custom';saveProfile();st.ed={day:id,n,slots:[],fresh:true};go('edit')},
+ deldayask:()=>{const n=document.getElementById('ed-name');if(n&&st.ed)st.ed.n=n.value;st.modal={t:'delday'};render()},
+ deldaygo:()=>{const e=st.ed,p=P();if(!e||!p.plan||p.plan.days.length<=1)return;const s=cur();if(s&&s.day===e.day)return;
+  p.plan.days=p.plan.days.filter(d=>d.id!==e.day);p.doneDays=p.doneDays.filter(d=>d!==e.day);if(p.pick===e.day)p.pick=null;
+  Object.keys(p.swaps).forEach(k=>{if(k.split('.')[0]===e.day)delete p.swaps[k]});if(p.plan.preset!=='own')p.plan.preset='custom';saveProfile();st.ed=null;st.modal=null;go('plan')},
+ lib:()=>{st.libm=st.libm||'all';go('lib')},
+ libback:()=>{go('plan')},
+ libmus:d=>{st.libm=d.m;render()},
+ libcard:d=>{if(!EX[d.id])return;st.modal={t:'demo',id:d.id,lib:true};render()},
+ libadd:d=>{const m=st.modal,p=P();if(!m||!EX[m.id])return;if(!p.plan)p.plan=presetPlan();const dd=p.plan.days.find(z=>z.id===d.d);if(!dd)return;const s=cur();
+  if(s&&s.day===d.d){m.added='';m.msg=dayName(d.d)+' is in progress. Finish it first.';render();return}
+  if(dd.slots.some(a=>a[0]===m.id)||dd.slots.length>=12)return;dd.slots.push(rx(m.id,dd.slots.length,Object.assign({goal:'muscle',exp:'some'},p.setup||{})));
+  if(p.plan.preset!=='own')p.plan.preset='custom';saveProfile();m.added=d.d;m.msg='';render()},
+ cxnew:()=>{const m=st.modal,fromPick=!!(m&&m.t==='pick');st.cxRet=fromPick?{row:m.row,mus:m.mus,all:m.all}:null;st.modal={t:'cx',ret:fromPick?'pick':'lib',mus:fromPick?m.mus:st.libm};render()},
+ cxedit:d=>{if(!(P().custom||{})[d.id])return;st.modal={t:'cx',id:d.id,ret:'card'};render()},
+ cxback:()=>{const r=st.cxRet;st.modal=r?{t:'pick',row:r.row,mus:r.mus,all:r.all}:null;st.cxRet=null;render()},
+ cxsave:()=>{const m=st.modal,g=x=>document.getElementById(x),err=g('cx-err');if(!m||!g('cx-n'))return;const n=g('cx-n').value.trim();if(!n){err.textContent='Give your exercise a name.';return}
+  const p=P();p.custom=p.custom||{};const id=m.id||('c_'+Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,5)),old=p.custom[id];
+  const k=old&&usedInHistory(id)?old.k:g('cx-k').value;
+  p.custom[id]=normCustom({[id]:{n,k,m:g('cx-m').value,per:g('cx-p').value,inc:+g('cx-i').value,cue:g('cx-c').value}})[id];applyCustom(p.custom);saveProfile();
+  if(m.ret==='pick'&&st.ed){const r=st.cxRet||{row:-1},a=Object.assign({goal:'muscle',exp:'some'},p.setup||{}),x=rx(id,r.row>=0?r.row:st.ed.slots.length,a);
+   if(r.row>=0){const o=st.ed.slots[r.row];st.ed.slots[r.row]=[id,o[1],x[2],x[3],EX[id].per||'','']}else st.ed.slots.push(x)}
+  st.cxRet=null;st.modal=m.ret==='card'||m.ret==='lib'?{t:'demo',id,lib:true}:null;render()},
+ cxdel:()=>{const m=st.modal,p=P();if(!m||!m.id||!p.custom||!p.custom[m.id])return;const inPlan=plan().days.filter(d=>d.slots.some(a=>a[0]===m.id)).map(d=>d.n);
+  if(inPlan.length){const e=document.getElementById('cx-err');if(e)e.textContent='It’s in '+inPlan.join(', ')+'. Remove it from there first.';return}
+  if(usedInHistory(m.id))p.custom[m.id].arch=true;else delete p.custom[m.id];applyCustom(p.custom);saveProfile();st.modal=null;render()}
 };
 
 /* ---------- timer flash: a visual cue when the phone is on silent ---------- */
@@ -841,7 +931,9 @@ function vModal(){const m=st.modal;if(!m)return'';let h='';const s=cur();
  else if(m.t==='busy'&&s){const n=Object.values(s.ex).reduce((a,v)=>a+v.length,0);
   h=`<h3>${esc(dayName(s.day,s))} is in progress</h3><p style="margin:0;font-size:19px;font-weight:400" class="mute">You’ve logged ${n} set${n===1?'':'s'}. Finish or end it before starting ${esc(dayOf(m.to)?dayName(m.to):'another workout')}.</p><button class="btn" type="button" data-a="resume">Resume ${esc(dayName(s.day,s))} ▶</button><button class="btn w" type="button" data-a="busyend">End it</button><button class="btn w sm" type="button" data-a="close">Close</button>`}
  else if(m.t==='block'){h=`<h3>Start a new block?</h3><p style="margin:0;font-size:19px;font-weight:400" class="mute">Jumps to block ${P().block+1}, week 1. Your history stays, and swaps set for this block are cleared.</p><button class="btn" type="button" data-a="newblockgo">Start block ${P().block+1} ▶</button><button class="btn w sm" type="button" data-a="close">Cancel</button>`}
- else if(m.t==='demo'&&EX[m.id]){const e=EX[m.id];h=`<div style="border:3px solid var(--ink);border-radius:12px;overflow:hidden;flex:none">${sceneOpen(156,8,104)}${hills(30,44,false)}<div class="ground" style="height:30px;border-top-width:7px"></div>${wxLayer(30)}${spr(animFor(m.id),4,'left:50%;bottom:30px;margin-left:-44px',{label:buddy()+' doing '+e.n})}</section></div><h3>${esc(e.n)}</h3><p style="margin:0;font-size:19px;font-weight:400">${esc(e.cue)}</p><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="tag" style="color:var(--ink);background:var(--soft);border-color:var(--ink)">${esc(musName(e.m))}</span><span class="tag" style="color:var(--ink);background:var(--soft);border-color:var(--ink)">${esc(EQN[e.eq]||'Gym')}</span>${e.neck&&backCare()?'<span class="tag">Neck-friendly</span>':''}</div><button class="btn w sm" type="button" data-a="close">Close</button>`}
+ else if(m.t==='demo'&&EX[m.id]){const e=EX[m.id];h=`<div style="border:3px solid var(--ink);border-radius:12px;overflow:hidden;flex:none">${sceneOpen(156,8,104)}${hills(30,44,false)}<div class="ground" style="height:30px;border-top-width:7px"></div>${wxLayer(30)}${spr(animFor(m.id),4,'left:50%;bottom:30px;margin-left:-44px',{label:buddy()+' doing '+e.n})}</section></div><h3>${esc(e.n)}</h3><p style="margin:0;font-size:19px;font-weight:400">${esc(e.cue)}</p><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="tag" style="color:var(--ink);background:var(--soft);border-color:var(--ink)">${esc(musName(e.m))}</span><span class="tag" style="color:var(--ink);background:var(--soft);border-color:var(--ink)">${esc(EQN[e.eq]||'Gym')}</span>${e.neck&&backCare()?'<span class="tag">Neck-friendly</span>':''}</div>${m.lib?`<span class="lbl">ADD TO A DAY</span><div style="display:flex;flex-wrap:wrap;gap:6px">${days().map(d=>{const has=dayOf(d).slots.some(a=>a[0]===m.id);return`<button type="button" class="tab" data-a="libadd" data-d="${d}"${has?' disabled':''}>${has?'✓ ':'+ '}${esc(dayName(d))}</button>`}).join('')}</div>${m.added?`<p class="grn" role="status" style="margin:0;font-size:17px">Added to ${esc(dayName(m.added))}. Set its sets and reps in Plan → Edit.</p>`:m.msg?`<p class="red" role="status" style="margin:0;font-size:17px">${esc(m.msg)}</p>`:''}`:''}${e.custom?`<button class="btn w sm" type="button" data-a="cxedit" data-id="${m.id}">Edit exercise</button>`:''}<button class="btn w sm" type="button" data-a="close">Close</button>`}
+ else if(m.t==='cx'){h=cxModal(m)}
+ else if(m.t==='delday'&&st.ed){h=`<h3>Delete ${esc(st.ed.n)}?</h3><p style="margin:0;font-size:19px;font-weight:400" class="mute">Its moves come off your plan. Workouts you’ve already logged stay in your history.</p><button class="btn" style="background:var(--red);color:#fff" type="button" data-a="deldaygo">Delete day</button><button class="btn w sm" type="button" data-a="close">Keep it</button>`}
  else if(m.t==='info'){h=`<h3>${m.h}</h3><p style="margin:0;font-size:19px;font-weight:400" class="mute">${m.p}</p><button class="btn w sm" type="button" data-a="close">OK</button>`}
  else if(m.t==='pick'&&st.ed){h=pickModal(m)}
  else{st.modal=null;return''}
@@ -850,7 +942,7 @@ function vModal(){const m=st.modal;if(!m)return'';let h='';const s=cur();
 /* ---------- render ---------- */
 const app=document.getElementById('app');
 function render(){if(st.view==='music')st.view='today';if(!P().plan){st.view='setup';if(!st.q)st.q={step:0,a:defAns()}}else if(st.view==='setup'&&!(st.q&&st.q.redo))st.view='today';const v=st.view;let h='';
- try{h=v==='setup'?vSetup():v==='edit'?vEdit():v==='check'?vCheck():v==='log'?vLog():v==='clear'?vClear():v==='stats'?vStats():v==='plan'?vPlan():v==='sky'?vSky():vToday()}catch(e){console.error(e);st.view='today';h=vToday()}
+ try{h=v==='setup'?vSetup():v==='edit'?vEdit():v==='lib'?vLib():v==='check'?vCheck():v==='log'?vLog():v==='clear'?vClear():v==='stats'?vStats():v==='plan'?vPlan():v==='sky'?vSky():vToday()}catch(e){console.error(e);st.view='today';h=vToday()}
  app.innerHTML=h+vModal();st.flash=-1;st.toast=null;st.hop=false}
 function go(v){st.view=v;render();try{window.scrollTo(0,0)}catch(e){}}
 function fmtT(ms){const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+pad(t%60)}
@@ -934,7 +1026,8 @@ const A={
  rename:()=>{st.modal={t:'name'};render();setTimeout(()=>{const i=document.getElementById('nm-in');if(i){i.focus();i.select()}},50)},
  namesave:()=>{const i=document.getElementById('nm-in');const v=(i&&i.value||'').trim().slice(0,16);P().buddy=v||'Sky';saveProfile();st.modal=null;render()}
 };
-Object.assign(A,SETUP_A);
+Object.assign(A,SETUP_A,CUSTOM_A);
+app.addEventListener('input',e=>{if(e.target&&e.target.id==='lib-q'){st.libq=e.target.value;const L=document.getElementById('lib-list');if(L)L.innerHTML=libList()}});
 app.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const f=A[t.dataset.a];if(f)f(t.dataset,e)});
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ck){markCk(t.dataset.ck,t.checked);if(t.checked&&st.timer&&st.timer.k===t.dataset.ck)stopTimer();render()}});
 app.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.in)return;const s=cur();if(!s)return;const x=slots(s.day,s)[st.ei];const dr=st.draft[s.id+':'+x.id];if(dr)dr[t.dataset.in]=t.value});

@@ -6,10 +6,11 @@ A pixel-art workout tracker with Sky, a gym buddy who lifts with you.
 
 ## What it does
 
-- A 7-question setup builds a 4-week plan for your goal, schedule, gear and any aches (full body, upper/lower or push/pull/legs).
+- A 7-question setup builds a 4-week plan for your goal, schedule, gear and any aches (full body, upper/lower or push/pull/legs), or build your own plan day by day.
+- An exercise library of 76 moves with demos, plus your own exercises (weights, bodyweight, reps-only or timed).
 - Log sets one move at a time, with last time's numbers and suggestions for when to add weight.
 - Sky acts out the move you're on, earns XP for every set and levels up.
-- Edit any day: swap, add, remove or reorder moves and change sets and reps.
+- Edit any day: swap, add, remove or reorder moves, change sets and reps, and add or delete days.
 - Warm-up and cool-down checklists with timers, progress charts and a body weight log.
 - Works offline once opened, and can be added to your Home Screen.
 

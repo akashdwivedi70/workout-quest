@@ -28,3 +28,24 @@ Everything you log is saved in your browser on your own device. Nothing is sent 
 Pixel font: [Jersey 15](https://fonts.google.com/specimen/Jersey+15) by Sarah Cadigan-Fried, SIL Open Font License 1.1.
 
 Not medical advice. Stop and see a doctor or physio for pain that's sharp, spreads, or comes with numbness or tingling.
+
+## Development
+
+The app is plain HTML, CSS and JavaScript with no framework. Source lives in `src/`:
+
+- `src/shell.html` is the page skeleton.
+- `src/css/` holds the styles.
+- `src/js/` holds the code, split into numbered modules that run in order inside one strict-mode block.
+
+`node build.mjs` (or `npm run build`) assembles three outputs:
+
+| Folder | What it is |
+| --- | --- |
+| `dist/` | The website: pixel font built in, offline cache, "new version" prompt. GitHub Pages serves this. |
+| `dist-claude/` | A single self-contained `index.html` for the Claude artifact version. |
+| `dist-test/` | The website plus a test hook used by the unit tests. |
+
+`npm test` builds and runs the Playwright tests in `tests/`: unit tests for the plan builder, weight suggestions, plate calculator and data checks, plus end-to-end tests of the main flows at phone size. To use an installed Chrome instead of downloading Playwright's browser, run `PW_CHANNEL=chrome npm test`.
+
+On every push, GitHub Actions builds and tests. A push to `main` that passes is published to the `gh-pages` branch, which is the live site.
+

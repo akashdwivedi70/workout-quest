@@ -1,0 +1,13 @@
+{
+  "name": "workout-quest",
+  "private": true,
+  "description": "A pixel-art workout tracker with Sky, a gym buddy who lifts with you.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}
